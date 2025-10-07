@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Calculadora PyGOLD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: #1e1e1e;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #00ff00;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            color: #888;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+        
+        .display {
+            background: #2b2b2b;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .input-section {
+            margin-bottom: 15px;
+        }
+        
+        .input-section label {
+            color: #fff;
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        #expresion {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            background: #1e1e1e;
+            color: #00ff00;
+            border: 2px solid #3c3c3c;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+        }
+        
+        #expresion:focus {
+            outline: none;
+            border-color: #00ff00;
+        }
+        
+        .result-section {
+            margin-top: 15px;
+        }
+        
+        .result-section label {
+            color: #fff;
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        #resultado {
+            width: 100%;
+            padding: 15px;
+            font-size: 2em;
+            background: #1e1e1e;
+            color: #00ff00;
+            border: 2px solid #3c3c3c;
+            border-radius: 8px;
+            text-align: right;
+            font-family: 'Consolas', monospace;
+            font-weight: bold;
+        }
+        
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 20px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .btn-number {
+            background: #3c3c3c;
+            color: white;
+        }
+        
+        .btn-number:hover {
+            background: #4c4c4c;
+        }
+        
+        .btn-operator {
+            background: #0078d4;
+            color: white;
+        }
+        
+        .btn-operator:hover {
+            background: #0088f4;
+        }
+        
+        .btn-clear {
+            background: #d41e00;
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background: #f42e10;
+        }
+        
+        .btn-equals {
+            background: #00aa00;
+            color: white;
+            grid-column: span 2;
+        }
+        
+        .btn-equals:hover {
+            background: #00cc00;
+        }
+        
+        .historial {
+            background: #2b2b2b;
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .historial h3 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .historial-item {
+            color: #00ff00;
+            font-family: 'Consolas', monospace;
+            padding: 5px 0;
+            border-bottom: 1px solid #3c3c3c;
+        }
+        
+        .historial-item:last-child {
+            border-bottom: none;
+        }
+        
+        .error {
+            color: #ff4444 !important;
+        }
+        
+        .status-bar {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .shake {
+            animation: shake 0.3s;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1e1e1e;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #3c3c3c;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4c4c4c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Calculadora PyGOLD</h1>
+        <p class="subtitle">Motor de Parsing LALR(1) con GOLD Parser</p>
+        
+        <div class="display">
+            <div class="input-section">
+                <label>Expresión:</label>
+                <input type="text" id="expresion" placeholder="Ej: 2+3*4" autofocus>
+            </div>
+            
+            <div class="result-section">
+                <label>Resultado:</label>
+                <div id="resultado">0</div>
+            </div>
+        </div>
+        
+        <div class="buttons-grid">
+            <button class="btn btn-number" onclick="insertar('7')">7</button>
+            <button class="btn btn-number" onclick="insertar('8')">8</button>
+            <button class="btn btn-number" onclick="insertar('9')">9</button>
+            <button class="btn btn-operator" onclick="insertar('/')">/</button>
+            <button class="btn btn-clear" onclick="limpiar()">C</button>
+            
+            <button class="btn btn-number" onclick="insertar('4')">4</button>
+            <button class="btn btn-number" onclick="insertar('5')">5</button>
+            <button class="btn btn-number" onclick="insertar('6')">6</button>
+            <button class="btn btn-operator" onclick="insertar('*')">*</button>
+            <button class="btn btn-operator" onclick="insertar('(')">(</button>
+            
+            <button class="btn btn-number" onclick="insertar('1')">1</button>
+            <button class="btn btn-number" onclick="insertar('2')">2</button>
+            <button class="btn btn-number" onclick="insertar('3')">3</button>
+            <button class="btn btn-operator" onclick="insertar('-')">-</button>
+            <button class="btn btn-operator" onclick="insertar(')')">)</button>
+            
+            <button class="btn btn-number" onclick="insertar('0')">0</button>
+            <button class="btn btn-number" onclick="insertar('.')">.</button>
+            <button class="btn btn-operator" onclick="insertar('^')">^</button>
+            <button class="btn btn-operator" onclick="insertar('+')">+</button>
+            <button class="btn btn-equals" onclick="evaluar()">=</button>
+        </div>
+        
+        <div class="historial">
+            <h3>📋 Historial</h3>
+            <div id="historial-lista"></div>
+        </div>
+        
+        <div class="status-bar" id="status">
+            ✓ Listo para evaluar expresiones
+        </div>
+    </div>
+    
+    <script>
+        const inputEl = document.getElementById('expresion');
+        const resultadoEl = document.getElementById('resultado');
+        const historialEl = document.getElementById('historial-lista');
+        const statusEl = document.getElementById('status');
+        
+        // Permitir evaluar con Enter
+        inputEl.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                evaluar();
+            }
+        });
+        
+        function insertar(texto) {
+            inputEl.value += texto;
+            inputEl.focus();
+        }
+        
+        function limpiar() {
+            inputEl.value = '';
+            resultadoEl.textContent = '0';
+            resultadoEl.classList.remove('error');
+            inputEl.focus();
+            actualizarStatus('✓ Limpiado', '#00ff00');
+        }
+        
+        async function evaluar() {
+            const expresion = inputEl.value.trim();
+            
+            if (!expresion) {
+                actualizarStatus('⚠ Ingresa una expresión', '#ffaa00');
+                return;
+            }
+            
+            actualizarStatus('⚙️ Parseando...', '#00aaff');
+            
+            try {
+                const response = await fetch('/evaluar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ expresion })
+                });
+                
+                const data = await response.json();
+                
+                if (data.exito) {
+                    resultadoEl.textContent = data.resultado;
+                    resultadoEl.classList.remove('error');
+                    agregarHistorial(expresion, data.resultado, false);
+                    actualizarStatus('✓ Evaluado correctamente', '#00ff00');
+                    inputEl.value = '';
+                } else {
+                    resultadoEl.textContent = 'ERROR';
+                    resultadoEl.classList.add('error');
+                    resultadoEl.classList.add('shake');
+                    setTimeout(() => resultadoEl.classList.remove('shake'), 300);
+                    agregarHistorial(expresion, data.error, true);
+                    actualizarStatus('✗ ' + data.error, '#ff4444');
+                }
+            } catch (error) {
+                resultadoEl.textContent = 'ERROR';
+                resultadoEl.classList.add('error');
+                actualizarStatus('✗ Error de conexión', '#ff4444');
+            }
+            
+            inputEl.focus();
+        }
+        
+        function agregarHistorial(expresion, resultado, esError) {
+            const item = document.createElement('div');
+            item.className = 'historial-item' + (esError ? ' error' : '');
+            item.textContent = esError 
+                ? `${expresion} ⚠️ ${resultado}`
+                : `${expresion} = ${resultado}`;
+            historialEl.insertBefore(item, historialEl.firstChild);
+            
+            // Limitar a 10 items
+            while (historialEl.children.length > 10) {
+                historialEl.removeChild(historialEl.lastChild);
+            }
+        }
+        
+        function actualizarStatus(mensaje, color) {
+            statusEl.textContent = mensaje;
+            statusEl.style.color = color;
+        }
+        
+        // Ejemplos al cargar
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                actualizarStatus('💡 Prueba: 2+3*4, (5+3)/2, 2^3', '#00aaff');
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
